@@ -6,5 +6,5 @@
 - **Added:** `search()` in `feed.py` (normalised city, case-insensitive title match, newest first) and `GET /jobs?city=&q=&fresher_only=` in `app.py` (FastAPI). Plus 9 tests in `tests/test_search.py`.
 - **Extra (beyond the one track asked):** a mobile-first page at `/` (`static/index.html`, no framework) with a city filter and search box. It calls `/jobs`, so the frontend and API ship as one app.
 - **Threw away:** sorting inside `fresher_feed` (kept its old behaviour; sorting lives in `search`). Guessing level from titles: some "Senior Software Engineer" posts say "Fresher", and I trust the `experience` field as the brief says.
-- **Not done / limits:** no pagination; data is loaded once at startup from the JSON file; deployment: _see README / submission_.
+- **Live (one Vercel app):** page https://job-feed-starter-kappa-five.vercel.app/ · API https://job-feed-starter-kappa-five.vercel.app/jobs?city=Pune&q=analyst · docs `/docs`. **Limits:** API has no pagination (the page pages client-side); data is read once from the JSON file.
 - **AI use:** built with Claude Code; prompts are pasted in the submission form.

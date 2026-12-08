@@ -3,6 +3,10 @@
 A small Python job feed. `jobfeed/feed.py` cleans `data/jobs.json` (325 fictional posts) into a fresher-only feed,
 and `app.py` serves it as a search API and a small page. The task is in `ISSUE.md`; what broke and what changed is in `NOTES.md`.
 
+**Live:** [page](https://job-feed-starter-kappa-five.vercel.app/) ·
+[API](https://job-feed-starter-kappa-five.vercel.app/jobs?city=Pune&q=analyst) ·
+[API docs](https://job-feed-starter-kappa-five.vercel.app/docs) (one FastAPI app on Vercel)
+
 ## Run it
 
 ```bash
