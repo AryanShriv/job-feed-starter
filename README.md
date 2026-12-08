@@ -6,7 +6,7 @@ and `app.py` serves it as a search API and a small page. The task is in `ISSUE.m
 ## Run it
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # app + test deps; requirements.txt is runtime only (used by Vercel)
 pytest -q                     # 12 tests: the 3 original + 9 for search, the API and the page
 uvicorn app:app --reload
 ```
