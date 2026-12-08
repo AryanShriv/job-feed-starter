@@ -1,15 +1,18 @@
 # job-feed-starter (Beep hiring task, backend track)
 
 A small Python job feed. `jobfeed/feed.py` cleans `data/jobs.json` (325 fictional posts) into a fresher-only feed,
-and `app.py` serves it as a search API. The task is in `ISSUE.md`; what broke and what changed is in `NOTES.md`.
+and `app.py` serves it as a search API and a small page. The task is in `ISSUE.md`; what broke and what changed is in `NOTES.md`.
 
 ## Run it
 
 ```bash
 pip install -r requirements.txt
-pytest -q                     # 11 tests: the 3 original + 8 for search and the API
-uvicorn app:app --reload      # then open http://localhost:8000/docs
+pytest -q                     # 12 tests: the 3 original + 9 for search, the API and the page
+uvicorn app:app --reload
 ```
+
+- http://localhost:8000/ is a mobile-first page with a city filter and search box (`static/index.html`).
+- http://localhost:8000/docs has interactive API docs.
 
 ## API
 

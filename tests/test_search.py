@@ -62,3 +62,9 @@ def test_jobs_endpoint_filters_and_sorts():
 
 def test_jobs_endpoint_defaults_to_whole_fresher_feed():
     assert len(client.get("/jobs").json()) == 206
+
+
+def test_root_serves_the_page():
+    r = client.get("/")
+    assert r.status_code == 200 and "text/html" in r.headers["content-type"]
+    assert 'id="city"' in r.text and 'id="q"' in r.text

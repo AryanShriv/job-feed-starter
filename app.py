@@ -1,19 +1,21 @@
-"""HTTP API for the job feed. Run locally: uvicorn app:app --reload"""
+"""HTTP API for the job feed, plus a small page at /. Run locally: uvicorn app:app --reload"""
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 
 from jobfeed.feed import load, search
 
-DATA = Path(__file__).parent / "data" / "jobs.json"
-JOBS = load(DATA)  # 325 posts: small enough to load once at startup
+ROOT = Path(__file__).parent
+JOBS = load(ROOT / "data" / "jobs.json")  # 325 posts: small enough to load once at startup
 
 app = FastAPI(title="Job feed")
 
 
-@app.get("/")
-def root():
-    return {"endpoints": ["/jobs?city=Pune&q=analyst", "/docs"]}
+@app.get("/", include_in_schema=False)
+def page():
+    """Mobile-first page that shows the fresher feed using /jobs."""
+    return FileResponse(ROOT / "static" / "index.html")
 
 
 @app.get("/jobs")

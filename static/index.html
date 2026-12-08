@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fresher Jobs</title>
+<meta name="description" content="Jobs open to freshers, filtered by city and role.">
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --text: #16181d; --muted: #5d6470; --line: #e3e6eb;
+    --accent: #1f6feb; --chip: #eef3fd; --chip-text: #1a4fb0; --radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1115; --card: #181b21; --text: #eef0f3; --muted: #9aa2ad; --line: #2a2f37;
+            --accent: #5b9bff; --chip: #1d2a40; --chip-text: #a9c8ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--text); }
+  header { position: sticky; top: 0; z-index: 1; background: var(--bg); padding: 16px 16px 12px;
+           border-bottom: 1px solid var(--line); }
+  h1 { margin: 0 0 12px; font-size: 1.35rem; }
+  .filters { display: grid; gap: 8px; }
+  input, select { width: 100%; font: inherit; color: inherit; background: var(--card);
+                  border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; min-height: 44px; }
+  input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  main { padding: 12px 16px 32px; max-width: 760px; margin: 0 auto; }
+  #status { color: var(--muted); font-size: .9rem; margin: 4px 0 12px; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  li { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+  li a { display: block; padding: 14px 16px; color: inherit; text-decoration: none; border-radius: var(--radius); }
+  li:hover { border-color: var(--accent); }
+  .title { font-weight: 600; margin: 0 0 2px; }
+  .meta { color: var(--muted); font-size: .92rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+  .chip { background: var(--chip); color: var(--chip-text); font-size: .8rem; padding: 3px 9px; border-radius: 999px; }
+  .date { color: var(--muted); font-size: .8rem; margin-left: auto; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 8px; }
+  button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+  @media (min-width: 640px) {
+    header { padding: 20px max(16px, calc((100% - 728px) / 2)) 14px; }
+    .filters { grid-template-columns: 1fr 220px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fresher jobs</h1>
+  <form class="filters" role="search" onsubmit="return false">
+    <label class="visually-hidden" for="q">Search roles</label>
+    <input id="q" type="search" placeholder="Search roles, e.g. analyst" autocomplete="off">
+    <label class="visually-hidden" for="city">City</label>
+    <select id="city"><option value="">All cities</option></select>
+  </form>
+</header>
+<main>
+  <p id="status" aria-live="polite">Loading jobs…</p>
+  <ul id="list"></ul>
+</main>
+<script>
+  const $q = document.getElementById("q"), $city = document.getElementById("city");
+  const $list = document.getElementById("list"), $status = document.getElementById("status");
+  const dateFmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  let request = 0;
+
+  // Keep filters in the URL so a filtered view can be shared or reloaded.
+  const params = new URLSearchParams(location.search);
+  $q.value = params.get("q") || "";
+
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;  // textContent: never inject data as HTML
+    return n;
+  }
+
+  function render(jobs) {
+    $list.replaceChildren(...jobs.map(j => {
+      const a = el("a");
+      a.href = j.url; a.target = "_blank"; a.rel = "noopener";
+      const row = el("div", "row");
+      const [y, m, d] = j.posted_on.split("-").map(Number);  // local date: "2026-11-13" must not shift a day by timezone
+      row.append(el("span", "chip", j.experience), el("span", "date", dateFmt.format(new Date(y, m - 1, d))));
+      a.append(el("p", "title", j.title), el("div", "meta", `${j.company} · ${j.city}`), row);
+      const li = el("li"); li.append(a); return li;
+    }));
+    if (!jobs.length) {
+      const li = el("li", "empty", "No fresher jobs match. ");
+      const reset = el("button", null, "Clear filters");
+      reset.type = "button";
+      reset.onclick = () => { $q.value = ""; $city.value = ""; load(); };
+      li.append(reset); $list.append(li);
+    }
+  }
+
+  async function load() {
+    const id = ++request;
+    const qs = new URLSearchParams();
+    if ($q.value.trim()) qs.set("q", $q.value.trim());
+    if ($city.value) qs.set("city", $city.value);
+    history.replaceState(null, "", qs.toString() ? `?${qs}` : location.pathname);
+    $status.textContent = "Loading jobs…";
+    try {
+      const res = await fetch(`/jobs?${qs}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const jobs = await res.json();
+      if (id !== request) return;  // a newer search finished first
+      render(jobs);
+      const where = $city.value ? ` in ${$city.value}` : "";
+      $status.textContent = jobs.length
+        ? `${jobs.length} job${jobs.length === 1 ? "" : "s"}${where}, newest first`
+        : `No jobs${where}`;
+    } catch (e) {
+      if (id !== request) return;
+      $list.replaceChildren();
+      $status.textContent = "Couldn't load jobs. Check your connection and try again.";
+    }
+  }
+
+  async function init() {
+    // City options come from the full fresher feed, so the list always matches the data.
+    try {
+      const all = await (await fetch("/jobs")).json();
+      [...new Set(all.map(j => j.city))].sort().forEach(c => $city.append(new Option(c, c)));
+    } catch (e) { /* load() below reports the error */ }
+    const wanted = params.get("city");
+    if (wanted && [...$city.options].some(o => o.value === wanted)) $city.value = wanted;
+    load();
+  }
+
+  let timer;
+  $q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(load, 200); });
+  $city.addEventListener("change", load);
+  init();
+</script>
+</body>
+</html>
