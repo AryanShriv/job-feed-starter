@@ -55,3 +55,23 @@ def dedupe(jobs):
 
 def fresher_feed(jobs):
     return [dict(j, city=normalize_city(j["city"])) for j in dedupe(jobs) if is_fresher(j)]
+
+def search(jobs, city=None, role_contains=None, fresher_only=True):
+    """Cleaned, de-duplicated posts, newest first.
+
+    city: matched after normalising, so "pune", "Bangalore" and "Gurgaon" all work.
+    role_contains: case-insensitive substring of the title.
+    Empty or blank filters are ignored. Returns new dicts; the input is not changed.
+    """
+    if fresher_only:
+        results = fresher_feed(jobs)
+    else:
+        results = [dict(j, city=normalize_city(j["city"])) for j in dedupe(jobs)]
+    if city and city.strip():
+        want = normalize_city(city)
+        results = [j for j in results if j["city"] == want]
+    if role_contains and role_contains.strip():
+        needle = role_contains.strip().lower()
+        results = [j for j in results if needle in j["title"].lower()]
+    # posted_on is ISO YYYY-MM-DD, so string order is date order. Stable sort keeps file order for ties.
+    return sorted(results, key=lambda j: j["posted_on"], reverse=True)
